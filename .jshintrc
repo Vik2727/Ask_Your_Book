@@ -1,0 +1,24 @@
+{
+  "esversion": 8,
+  "strict": false,
+  "browser": true,
+  "devel": true,
+  "jquery": false,
+  "node": false,
+  "undef": true,
+  "unused": false,
+  "globals": {
+    "chunksData": true,
+    "initChunksData": true,
+    "showChunkModal": true,
+    "closeChunkModal": true,
+    "processFragmentLinks": true,
+    "selectBook": true,
+    "deleteBook": true,
+    "handleClear": true,
+    "getCSRFToken": true,
+    "initFileUpload": true,
+    "autoScrollToAnswer": true,
+    "initStatusChecking": true
+  }
+}

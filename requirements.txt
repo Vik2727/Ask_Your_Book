@@ -1,0 +1,26 @@
+Django>=6.0
+python-dotenv>=1.0.0
+celery>=5.3.0
+redis>=5.0.0
+chardet>=5.0.0
+tiktoken>=0.5.0        # OpenAI tokenizer for chunking
+
+# OpenAI and Vector DB
+openai>=1.0.0          # OpenAI API for embeddings
+faiss-cpu>=1.7.4       # FAISS vector database (CPU version)
+numpy>=1.24.0          # Numerical operations for vectors
+
+# Text extraction libraries
+pypdf>=4.0.0           # PDF files (замінено PyPDF2 через CVE-2023-36464)
+python-docx>=1.0.0     # DOCX files
+EbookLib>=0.18         # EPUB files
+striprtf>=0.0.26       # RTF files
+markdown>=3.5          # Markdown files
+odfpy>=1.4.1           # ODF/ODT files
+
+# Testing
+pytest>=7.4.0          # Testing framework
+pytest-django>=4.5.0   # Django integration for pytest
+pytest-cov>=4.1.0      # Coverage reporting
+pytest-mock>=3.11.0    # Mocking utilities
+coverage>=7.3.0        # Standalone coverage tool

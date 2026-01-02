@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AskYourBook - Home</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>📚 AskYourBook</h1>
+
+        <!-- Books Library List -->
+        {% if all_books %}
+        <div class="books-library">
+            <h2>📖 Books Library ({{ all_books|length }})</h2>
+            <div class="books-list">
+                {% for book in all_books %}
+                <div class="book-item {% if current_book and book.id == current_book.id %}active{% endif %}" data-book-id="{{ book.id }}">
+                    <div class="book-info">
+                        <div class="book-name">{{ book.filename }}</div>
+                        <div class="book-meta">
+                            <span class="book-size">{{ book.file_size }} bytes</span>
+                            {% if book.chunks_count > 0 %}
+                            <span class="book-chunks">{{ book.chunks_count }} fragments</span>
+                            {% endif %}
+                        </div>
+                        <div class="book-status">
+                            {% if book.status == 'completed' and book.has_faiss %}
+                                <span class="status-completed">✅ Processed</span>
+                            {% elif book.status == 'processing' %}
+                                <span class="status-processing">🔄 Processing...</span>
+                            {% elif book.status == 'failed' %}
+                                <span class="status-failed">❌ Error</span>
+                            {% elif book.status == 'completed' and not book.has_faiss %}
+                                <span class="status-failed">❌ Vector DB not created</span>
+                            {% else %}
+                                <span class="status-pending">⏳ In queue</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="book-actions">
+                        <button type="button" class="btn-select" onclick="selectBook({{ book.id }})"
+                                {% if current_book and book.id == current_book.id %}disabled{% endif %}>
+                            {% if current_book and book.id == current_book.id %}
+                                ✓ Selected
+                            {% else %}
+                                Select
+                            {% endif %}
+                        </button>
+                        <button type="button" class="btn-delete" onclick="deleteBook({{ book.id }})">Delete</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Current Book Information -->
+        {% if current_book %}
+        <div class="current-book-info">
+            <h3>📖 Current Book</h3>
+            <div class="book-details">
+                <p><strong>Name:</strong> {{ current_book.filename }}</p>
+                <p><strong>Size:</strong> {{ current_book.file_size }} bytes</p>
+                <p>
+                    <strong>Status:</strong>
+                    {% if current_book.status == 'completed' and current_book.has_faiss %}
+                        <span class="status-completed">✅ Processed</span>
+                    {% elif current_book.status == 'processing' %}
+                        <span class="status-processing">🔄 Processing...</span>
+                    {% elif current_book.status == 'failed' %}
+                        <span class="status-failed">❌ Error</span>
+                    {% elif current_book.status == 'completed' and not current_book.has_faiss %}
+                        <span class="status-failed">❌ Vector DB not created</span>
+                    {% else %}
+                        <span class="status-pending">⏳ In queue</span>
+                    {% endif %}
+                </p>
+                {% if current_book.chunks_count > 0 %}
+                <p><strong>Chunks:</strong> {{ current_book.chunks_count }}</p>
+                {% endif %}
+                {% if current_book.has_faiss %}
+                <p><strong>Vector DB:</strong> <span class="status-completed">✅ Ready</span></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Form -->
+        {% if form %}
+        <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+
+            <!-- File Upload Section -->
+            <div class="section">
+                <h2>{% if current_book %}Replace Book{% else %}Upload File{% endif %}</h2>
+                <div class="file-upload" id="fileUploadArea">
+                    <div class="file-upload-icon">📄</div>
+                    <div class="file-upload-text">Click to select file</div>
+                    <div class="file-upload-formats">Supported formats: TXT, PDF, DOC, DOCX, EPUB, RTF, MD, ODT, FB2</div>
+                    <div class="file-name" id="fileName"></div>
+                    <input type="file" name="txt_file" id="id_txt_file" accept=".txt,.pdf,.docx,.doc,.epub,.rtf,.md,.odt,.fb2" class="hidden-input">
+                </div>
+            </div>
+
+            <!-- Question Section -->
+            <div class="section">
+                <h2>Your Question</h2>
+                {{ form.message }}
+                {% if current_book %}
+                <p class="hint">💡 Enter a question about the uploaded book</p>
+                {% endif %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn-primary">
+                    {% if current_book and not 'txt_file' %}Find Answer{% else %}Submit{% endif %}
+                </button>
+                <button type="button" class="btn-secondary" onclick="handleClear()">Clear All</button>
+            </div>
+
+            <!-- GPT-4 Answer -->
+            {% if gpt_answer %}
+            <div class="gpt-answer">
+                <h3>🤖 GPT-4 Answer</h3>
+
+                <!-- User Question -->
+                {% if user_question %}
+                <div class="user-question">
+                    <strong>❓ Your Question:</strong>
+                    <p>{{ user_question }}</p>
+                </div>
+                {% endif %}
+
+                <div class="gpt-content">
+                    {{ gpt_answer|linebreaksbr }}
+                </div>
+                <div class="gpt-meta">
+                    <span class="gpt-model">📊 Model: {{ gpt_model }}</span>
+                    <span class="gpt-tokens">🔢 Tokens: {{ gpt_tokens.total }} (prompt: {{ gpt_tokens.prompt }}, response: {{ gpt_tokens.completion }})</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- GPT-4 Error Message -->
+            {% if gpt_error %}
+            <div class="info message-warning">
+                <strong>⚠️ GPT-4 unavailable:</strong><br>
+                {{ gpt_error }}<br>
+                <em>Semantic search results unavailable.</em>
+            </div>
+            {% endif %}
+
+            <!-- Success Response -->
+            {% if response %}
+            <div class="info message-success">
+                <strong>✅ Answer:</strong><br>
+                <pre class="response-text">{{ response }}</pre>
+            </div>
+            {% endif %}
+
+            <!-- Error Message -->
+            {% if error %}
+            <div class="info message-error">
+                <strong>❌ Error:</strong><br>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Hint for new users -->
+            {% if not current_book %}
+            <div class="info">
+                💡 Hint: Upload a file (TXT, PDF, DOC, DOCX, EPUB, RTF, MD, ODT, FB2) and enter your question.
+            </div>
+            {% endif %}
+        </form>
+        {% else %}
+        <div class="info message-error">
+            <strong>❌ Error:</strong><br>
+            Form not loaded. Please reload the page.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Fragment Modal Window -->
+    <div id="chunkModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeChunkModal()" aria-label="Close modal">&times;</button>
+            <h3 id="modal-chunk-title">Fragment #</h3>
+            <div id="modal-chunk-meta" class="modal-meta"></div>
+            <div id="modal-chunk-content" class="modal-text"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="{% static 'js/modal.js' %}"></script>
+    <script src="{% static 'js/book-operations.js' %}"></script>
+    <script src="{% static 'js/file-upload.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- Initialize chunk data from Django template -->
+    <script>
+        initChunksData({{ chunks_data|safe|default:"null" }});
+    </script>
+
+    <!-- Initialize status checking for processing books -->
+    {% if current_book and current_book.status == 'processing' %}
+    <script>
+        initStatusChecking({{ current_book.id }});
+    </script>
+    {% endif %}
+</body>
+</html>

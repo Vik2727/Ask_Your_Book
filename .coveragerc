@@ -1,0 +1,89 @@
+[run]
+# Source packages to measure coverage for
+source = books,ask_your_book
+
+# Files to omit from coverage report
+omit =
+    */migrations/*
+    */tests/*
+    */test_*.py
+    */__pycache__/*
+    */venv/*
+    */.venv/*
+    */env/*
+    */virtualenv/*
+    */settings.py
+    */wsgi.py
+    */asgi.py
+    */manage.py
+    */celery.py
+    */__init__.py
+    */admin.py
+
+# Branch coverage (measure both True and False branches)
+branch = True
+
+# Parallel mode for running tests in parallel
+parallel = False
+
+[report]
+# Precision for coverage percentages
+precision = 2
+
+# Show missing line numbers
+show_missing = True
+
+# Skip files with 100% coverage in report
+skip_covered = False
+
+# Skip empty files
+skip_empty = True
+
+# Ignore errors for missing source files
+ignore_errors = False
+
+# Fail if coverage is below this threshold
+fail_under = 0
+
+# Exclude lines from coverage
+exclude_lines =
+    # Default pragma
+    pragma: no cover
+
+    # Don't complain about missing debug-only code
+    def __repr__
+
+    # Don't complain if tests don't hit defensive assertion code
+    raise AssertionError
+    raise NotImplementedError
+
+    # Don't complain if non-runnable code isn't run
+    if __name__ == .__main__.:
+    if __name__ == "__main__":
+
+    # Don't complain about abstract methods
+    @abstract
+    @abstractmethod
+
+    # Don't complain about type checking code
+    if TYPE_CHECKING:
+    if typing.TYPE_CHECKING:
+
+    # Don't complain about debug code
+    if DEBUG:
+    if settings.DEBUG:
+
+[html]
+# Directory for HTML coverage report
+directory = htmlcov
+
+# Title for HTML report
+title = ask_your_book Coverage Report
+
+[xml]
+# Output file for XML coverage report (for CI/CD)
+output = coverage.xml
+
+[json]
+# Output file for JSON coverage report
+output = coverage.json
